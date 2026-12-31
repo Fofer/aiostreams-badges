@@ -181,8 +181,7 @@ def convert(source):
         filters.append(dict(id=fid, groupId=gid, name=display_name, pattern=p,
                             imageURL=b["image"], tagColor=CLEAR, borderColor=CLEAR,
                             textColor=CLEAR, tagStyle="filled and bordered",
-                            # Retain TorBox and its original rule, disabled by default.
-                            isEnabled=fid != "cinema-services-torbox",
+                            isEnabled=True,
                             type="filter"))
     assert filters and len(filters) == len(badges)
     # Cinema does not currently provide basic Dolby Digital (AC-3) artwork.
