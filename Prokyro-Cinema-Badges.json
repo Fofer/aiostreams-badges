@@ -3030,6 +3030,19 @@
       "type": "filter"
     },
     {
+      "id": "cinema-services-torbox",
+      "groupId": "cinema-services",
+      "name": "TorBox",
+      "pattern": "(?im)(?:(?<![a-z0-9])(?:torbox)(?![a-z0-9])|(?<![a-z0-9])(?:TorBox)(?![a-z0-9])|\\[TB(?=[\\s+\\]-])[^\\r\\n\\]]*\\]|(?<![a-z0-9])TB\\+)",
+      "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/torbox.png?v=4",
+      "tagColor": "#00000000",
+      "borderColor": "#00000000",
+      "textColor": "#00000000",
+      "tagStyle": "filled and bordered",
+      "isEnabled": false,
+      "type": "filter"
+    },
+    {
       "id": "cinema-services-alldebrid",
       "groupId": "cinema-services",
       "name": "AllDebrid",
