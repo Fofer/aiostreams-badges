@@ -176,7 +176,8 @@ def convert(source):
         used.add(fid)
         groups[gid] = dict(id=gid, name="Cinema · " + GROUPS[group],
                            color=CLEAR, borderColor=CLEAR, isExpanded=group not in {"languages","subtitles"})
-        filters.append(dict(id=fid, groupId=gid, name=b["label"], pattern=p,
+        display_name = "1080p" if fid == "cinema-resolution-1080" else b["label"]
+        filters.append(dict(id=fid, groupId=gid, name=display_name, pattern=p,
                             imageURL=b["image"], tagColor=CLEAR, borderColor=CLEAR,
                             textColor=CLEAR, tagStyle="filled and bordered", isEnabled=True,
                             type="filter"))
