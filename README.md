@@ -1,0 +1,15 @@
+# Cinema Badges mirror for Strand
+
+The icons, original badge definitions and artwork are by [Prokyro](https://github.com/Prokyro/aiostreams-selos). This repository mirrors the [Cinema Badges community feed](https://community.aiostreams.org/s/byefpf2tvs) and converts its badge rules for a different player.
+
+## Import URLs
+
+- **Strand:** https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/strand-badges.json
+- **Original AIOStreams format:** https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/badges.json
+
+The Strand file uses its filters/groups schema. All images remain at the original artist's URLs. AIOStreams matches structured fields and stream expressions, while Strand uses regular expressions on source text. The translation is approximate: tags can only match if relevant evidence is present in the source text, and some matches (especially languages, editions, service and add-on names) may differ. Importing a file in Strand may require another import to pick up subsequent changes.
+
+## Updates
+
+The Sync Cinema badges GitHub Actions workflow fetches the community feed daily and rebuilds both JSON files. It validates the input before updating either file, preserves the prior files on a failed download/conversion, and commits only changed output. The status file records the most recent successful ISO week so the repository does not become inactive when the upstream pack is unchanged. You can also run the workflow manually from Actions.
+
