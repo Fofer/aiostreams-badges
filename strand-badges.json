@@ -2474,7 +2474,7 @@
       "id": "cinema-addons-plexify",
       "groupId": "cinema-addons",
       "name": "Plexify",
-      "pattern": "(?im)(?:(?<![a-z0-9])(?:Plexify)(?![a-z0-9]))",
+      "pattern": "(?im)(?:(?<![a-z0-9])(?:Plexify|silo-jellyfin|nimrod[.]to)(?![a-z0-9]))",
       "imageURL": "https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/assets/plexify.png",
       "tagColor": "#00000000",
       "borderColor": "#00000000",

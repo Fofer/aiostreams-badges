@@ -205,7 +205,7 @@ def convert(source):
         if gid not in groups:
             groups[gid] = dict(id=gid, name="Cinema · " + GROUPS["addons"],
                                color=CLEAR, borderColor=CLEAR, isExpanded=True)
-        pattern = r"(?im)(?:(?<![a-z0-9])(?:Plexify)(?![a-z0-9]))"
+        pattern = r"(?im)(?:(?<![a-z0-9])(?:Plexify|silo-jellyfin|nimrod[.]to)(?![a-z0-9]))"
         re.compile(pattern)
         badge = dict(id="cinema-addons-plexify", groupId=gid, name="Plexify",
                      pattern=pattern,
