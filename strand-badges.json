@@ -1225,7 +1225,7 @@
     {
       "id": "cinema-resolution-1080",
       "groupId": "cinema-resolution",
-      "name": "1080",
+      "name": "1080p",
       "pattern": "(?im)(?:(?<![a-z0-9])(?:1080p)(?![a-z0-9]))",
       "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/full-hd-sony.svg",
       "tagColor": "#00000000",
