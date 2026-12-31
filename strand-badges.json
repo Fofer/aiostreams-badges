@@ -2003,6 +2003,19 @@
       "type": "filter"
     },
     {
+      "id": "cinema-audio-codec-dolby-digital",
+      "groupId": "cinema-audio-codec",
+      "name": "DD",
+      "pattern": "(?im)(?:\\bDD(?:(?![a-z0-9+]|\\s*\\+)|(?=[257][._][01](?![0-9])))|\\bDolby[ ._-]*Digital(?![ ._-]*(?:Plus|\\+))(?![a-z0-9])|(?<![a-z0-9])(?<!e[ ._-])AC[ ._-]?3(?![a-z0-9]))",
+      "imageURL": "https://raw.githubusercontent.com/kingsizew/badges/main/badge-images/audio/dolby-digital.png?rev=cccc2d6ee532",
+      "tagColor": "#00000000",
+      "borderColor": "#00000000",
+      "textColor": "#00000000",
+      "tagStyle": "filled and bordered",
+      "isEnabled": true,
+      "type": "filter"
+    },
+    {
       "id": "cinema-audio-channels-7-1",
       "groupId": "cinema-audio-channels",
       "name": "7.1",
