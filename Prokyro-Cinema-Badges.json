@@ -3043,6 +3043,19 @@
       "type": "filter"
     },
     {
+      "id": "cinema-services-plexify",
+      "groupId": "cinema-services",
+      "name": "Plexify",
+      "pattern": "(?im)(?<![a-z0-9])Plexify(?![a-z0-9])",
+      "imageURL": "https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/assets/plexify.png",
+      "tagColor": "#00000000",
+      "borderColor": "#00000000",
+      "textColor": "#00000000",
+      "tagStyle": "filled and bordered",
+      "isEnabled": true,
+      "type": "filter"
+    },
+    {
       "id": "cinema-services-alldebrid",
       "groupId": "cinema-services",
       "name": "AllDebrid",
