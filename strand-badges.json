@@ -2471,6 +2471,19 @@
       "type": "filter"
     },
     {
+      "id": "cinema-addons-plexify",
+      "groupId": "cinema-addons",
+      "name": "Plexify",
+      "pattern": "(?im)(?:(?<![a-z0-9])(?:Plexify)(?![a-z0-9]))",
+      "imageURL": "https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/assets/plexify.png",
+      "tagColor": "#00000000",
+      "borderColor": "#00000000",
+      "textColor": "#00000000",
+      "tagStyle": "filled and bordered",
+      "isEnabled": true,
+      "type": "filter"
+    },
+    {
       "id": "cinema-addons-mediafusion",
       "groupId": "cinema-addons",
       "name": "MediaFusion",
@@ -3035,19 +3048,6 @@
       "name": "TorBox",
       "pattern": "(?im)(?:(?<![a-z0-9])(?:torbox)(?![a-z0-9])|(?<![a-z0-9])(?:TorBox)(?![a-z0-9])|\\[TB(?=[\\s+\\]-])[^\\r\\n\\]]*\\]|(?<![a-z0-9])TB\\+)",
       "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/torbox.png?v=4",
-      "tagColor": "#00000000",
-      "borderColor": "#00000000",
-      "textColor": "#00000000",
-      "tagStyle": "filled and bordered",
-      "isEnabled": true,
-      "type": "filter"
-    },
-    {
-      "id": "cinema-services-plexify",
-      "groupId": "cinema-services",
-      "name": "Plexify",
-      "pattern": "(?im)(?<![a-z0-9])Plexify(?![a-z0-9])",
-      "imageURL": "https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/assets/plexify.png",
       "tagColor": "#00000000",
       "borderColor": "#00000000",
       "textColor": "#00000000",

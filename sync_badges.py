@@ -201,18 +201,18 @@ def convert(source):
     # Local Plexify provider is added directly to Strand, not via AIOStreams.
     # Match its visible provider name when Strand exposes it to custom filters.
     if not any(f["name"].lower() == "plexify" for f in filters):
-        gid = "cinema-services"
+        gid = "cinema-addons"
         if gid not in groups:
-            groups[gid] = dict(id=gid, name="Cinema · " + GROUPS["services"],
+            groups[gid] = dict(id=gid, name="Cinema · " + GROUPS["addons"],
                                color=CLEAR, borderColor=CLEAR, isExpanded=True)
-        pattern = r"(?im)(?<![a-z0-9])Plexify(?![a-z0-9])"
+        pattern = r"(?im)(?:(?<![a-z0-9])(?:Plexify)(?![a-z0-9]))"
         re.compile(pattern)
-        badge = dict(id="cinema-services-plexify", groupId=gid, name="Plexify",
+        badge = dict(id="cinema-addons-plexify", groupId=gid, name="Plexify",
                      pattern=pattern,
                      imageURL="https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/assets/plexify.png",
                      tagColor=CLEAR, borderColor=CLEAR, textColor=CLEAR,
                      tagStyle="filled and bordered", isEnabled=True, type="filter")
-        index = next((i + 1 for i, f in enumerate(filters) if f["id"] == "cinema-services-torbox"), len(filters))
+        index = next((i + 1 for i, f in enumerate(filters) if f["id"] == "cinema-addons-penguplay"), len(filters))
         filters.insert(index, badge)
     return dict(filters=filters, groups=list(groups.values()))
 
