@@ -11,5 +11,5 @@ The Strand file uses its filters/groups schema. All images remain at the origina
 
 ## Updates
 
-The Sync Cinema badges GitHub Actions workflow fetches the community feed daily and rebuilds both JSON files. It validates the input before updating either file, preserves the prior files on a failed download/conversion, and commits only changed output. The status file records the most recent successful ISO week so the repository does not become inactive when the upstream pack is unchanged. You can also run the workflow manually from Actions.
+The Sync Cinema badges GitHub Actions workflow fetches the community feed weekly on Sundays at 10:17 UTC and rebuilds both JSON files. It validates the input before updating either file, preserves the prior files on a failed download/conversion, and commits only changed output. The status file records the most recent successful ISO week so the repository does not become inactive when the upstream pack is unchanged. You can also run the workflow manually from Actions.
 
