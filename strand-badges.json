@@ -1212,7 +1212,7 @@
     {
       "id": "cinema-resolution-1440",
       "groupId": "cinema-resolution",
-      "name": "1440",
+      "name": "1440p",
       "pattern": "(?im)(?:(?<![a-z0-9])(?:1440p)(?![a-z0-9]))",
       "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/1440.svg?v=5",
       "tagColor": "#00000000",
@@ -1238,7 +1238,7 @@
     {
       "id": "cinema-resolution-720",
       "groupId": "cinema-resolution",
-      "name": "720",
+      "name": "720p",
       "pattern": "(?im)(?:(?<![a-z0-9])(?:720p)(?![a-z0-9]))",
       "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/720.svg?v=5",
       "tagColor": "#00000000",
@@ -1251,7 +1251,7 @@
     {
       "id": "cinema-resolution-576",
       "groupId": "cinema-resolution",
-      "name": "576",
+      "name": "576p",
       "pattern": "(?im)(?:(?<![a-z0-9])(?:576p)(?![a-z0-9]))",
       "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/576.svg?v=5",
       "tagColor": "#00000000",
@@ -1264,7 +1264,7 @@
     {
       "id": "cinema-resolution-480",
       "groupId": "cinema-resolution",
-      "name": "480",
+      "name": "480p",
       "pattern": "(?im)(?:(?<![a-z0-9])(?:480p)(?![a-z0-9]))",
       "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/selos/480.svg?v=5",
       "tagColor": "#00000000",
@@ -3009,19 +3009,6 @@
       "name": "Real-Debrid",
       "pattern": "(?im)(?:(?<![a-z0-9])(?:realdebrid)(?![a-z0-9])|(?<![a-z0-9])(?:Real[ ._-]*Debrid)(?![a-z0-9])|\\[RD(?=[\\s+\\]-])[^\\r\\n\\]]*\\]|(?<![a-z0-9])RD\\+)",
       "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/realdebrid.png?v=4",
-      "tagColor": "#00000000",
-      "borderColor": "#00000000",
-      "textColor": "#00000000",
-      "tagStyle": "filled and bordered",
-      "isEnabled": true,
-      "type": "filter"
-    },
-    {
-      "id": "cinema-services-torbox",
-      "groupId": "cinema-services",
-      "name": "TorBox",
-      "pattern": "(?im)(?:(?<![a-z0-9])(?:torbox)(?![a-z0-9])|(?<![a-z0-9])(?:TorBox)(?![a-z0-9])|\\[TB(?=[\\s+\\]-])[^\\r\\n\\]]*\\]|(?<![a-z0-9])TB\\+)",
-      "imageURL": "https://raw.githubusercontent.com/Prokyro/aiostreams-selos/main/marcas/torbox.png?v=4",
       "tagColor": "#00000000",
       "borderColor": "#00000000",
       "textColor": "#00000000",
