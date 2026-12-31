@@ -188,6 +188,20 @@ def convert(source):
                             textColor=CLEAR, tagStyle="filled and bordered", isEnabled=True,
                             type="filter"))
     assert filters and len(filters) + omitted == len(badges)
+    # Cinema does not currently provide basic Dolby Digital (AC-3) artwork.
+    # Supplement it with the transparent logo from Kingsize Fusion Badges.
+    # Name it DD to suppress Strand's native DD badge, without claiming DD+.
+    if not any(f["groupId"] == "cinema-audio-codec" and f["name"].lower() in
+               {"dd", "dolby digital", "dolby digital (ac3)", "ac3", "ac-3"} for f in filters):
+        index = next((i for i, f in enumerate(filters) if f["id"] == "cinema-audio-codec-dolby-digital-plus"), None)
+        if index is not None:
+            pattern = r"(?im)(?:\bDD(?:(?![a-z0-9+]|\s*\+)|(?=[257][._][01](?![0-9])))|\bDolby[ ._-]*Digital(?![ ._-]*(?:Plus|\+))(?![a-z0-9])|(?<![a-z0-9])(?<!e[ ._-])AC[ ._-]?3(?![a-z0-9]))"
+            compiled = re.compile(pattern)
+            assert all(compiled.search(x) for x in ("DD", "DD5.1", "AC-3", "Dolby Digital"))
+            assert not any(compiled.search(x) for x in ("DD+", "DDP", "E-AC-3", "EAC3", "Dolby Digital Plus"))
+            filters.insert(index + 1, dict(filters[index], id="cinema-audio-codec-dolby-digital", name="DD",
+                            pattern=pattern,
+                            imageURL="https://raw.githubusercontent.com/kingsizew/badges/main/badge-images/audio/dolby-digital.png?rev=cccc2d6ee532"))
     return dict(filters=filters, groups=list(groups.values()))
 
 
