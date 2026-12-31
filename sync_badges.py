@@ -158,7 +158,6 @@ def convert(source):
     if not isinstance(badges, list) or not badges:
         raise ValueError("Upstream did not return a nonempty badge pack")
     filters, used, groups = [], set(), {}
-    omitted = 0
     for b in badges:
         if not all(isinstance(b.get(k), str) and b[k] for k in ("label","match","image")):
             raise ValueError("Missing badge label, image or regex")
@@ -169,10 +168,6 @@ def convert(source):
         group, p = translate(b)
         gid = "cinema-" + group
         fid = gid + "-" + slug(b["label"])
-        # The service is already identified in the stream title; omit its redundant icon.
-        if fid == "cinema-services-torbox":
-            omitted += 1
-            continue
         # Stable identifiers even when an upstream alias shares a label.
         if fid in used:
             fid += "-" + hashlib.sha256(("\x00".join(b["fields"])+"\x00"+b["match"]).encode()).hexdigest()[:10]
@@ -185,9 +180,11 @@ def convert(source):
         display_name = b["label"] + "p" if group == "resolution" and b["label"] in {"1440", "1080", "720", "576", "480"} else b["label"]
         filters.append(dict(id=fid, groupId=gid, name=display_name, pattern=p,
                             imageURL=b["image"], tagColor=CLEAR, borderColor=CLEAR,
-                            textColor=CLEAR, tagStyle="filled and bordered", isEnabled=True,
+                            textColor=CLEAR, tagStyle="filled and bordered",
+                            # Retain TorBox and its original rule, disabled by default.
+                            isEnabled=fid != "cinema-services-torbox",
                             type="filter"))
-    assert filters and len(filters) + omitted == len(badges)
+    assert filters and len(filters) == len(badges)
     # Cinema does not currently provide basic Dolby Digital (AC-3) artwork.
     # Supplement it with the transparent logo from Kingsize Fusion Badges.
     # Name it DD to suppress Strand's native DD badge, without claiming DD+.
