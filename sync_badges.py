@@ -129,10 +129,11 @@ def compact_languages(filters, badges):
     no_en = r"\A(?![\s\S]*" + en + r")[\s\S]*?" + other
     en_sub = r"\A(?![\s\S]*" + en + r")[\s\S]*?" + subs
     existing = {f["id"]: f for f in filters}
-    positive = dict(existing["cinema-languages-audio-english"], pattern="(?im)" + en)
+    positive = dict(existing["cinema-languages-audio-english"], pattern="(?im)" + en,
+                    imageURL="https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/assets/english-us-flag.png")
     negative = dict(positive, id="cinema-languages-no-english", name="No English audio reported",
                     pattern="(?im)" + no_en,
-                    imageURL="https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/assets/no-english.png")
+                    imageURL="https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/assets/no-english-us-flag.png")
     subtitle = dict(existing["cinema-subtitles-subtitles-english"], pattern="(?im)" + en_sub)
     result = [positive, negative, subtitle]
     validate_language_patterns(result)
