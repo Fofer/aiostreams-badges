@@ -22,7 +22,7 @@ GROUPS = {
 }
 # Canonical metadata aliases shared by the normal and supplemental badges.
 DV_PATTERN = r"(?<![a-z0-9])(?:dv|dovi|dolby[ ._-]*vision|dvhe|dvh1|dvav|dva1)(?![a-z0-9])"
-DD_PATTERN = r"(?<![a-z0-9])(?:dd(?![ ._-]*(?:\+|plus\b))(?:(?![a-z0-9])|(?=[257][._][01](?![0-9])))|dolby[ ._-]*digital(?![ ._-]*(?:plus\b|\+))(?:(?![a-z0-9])|(?=[257][._][01](?![0-9])))|(?<!e[ ._-])ac[ ._-]?3(?:(?![a-z0-9])|(?=[257][._][01](?![0-9]))))"
+DD_PATTERN = r"(?<![a-z0-9])(?:dd(?![ ._-]*(?:\+|plus\b))(?:(?![a-z0-9])|(?=[257][._][01](?![0-9])))|dolby[ ._-]*digital(?![ ._-]*(?:plus\b|\+))(?:(?![a-z0-9])|(?=[257][._][01](?![0-9])))|(?<!e[ ._-])ac[ ._-]?3(?![ \t]*,[ \t]*e[ ._-]?ac[ ._-]?3\b)(?:(?![a-z0-9])|(?=[257][._][01](?![0-9]))))"
 AAC_PATTERN = r"(?<![a-z0-9])(?:aac|qaac|heaac|mp4a)(?:(?![a-z0-9])|(?=[257][._][01](?![0-9])))"
 STEREO_PATTERN = r"(?<![0-9])(?:2[ ._-]0(?:[ ._-]?(?:ch|channels?))?|2[ ._-]?(?:ch|channels?)|(?<![a-z0-9])stereo)(?![a-z0-9]|[._][0-9]|\s*(?:[kmgt]i?b(?:ps)?|[kmgt]b/s|fps|khz|hz)\b)"
 # Custom rules for translating metadata-specific tokens into text patterns.
@@ -68,33 +68,100 @@ def token(pattern):
     return r"(?<![a-z0-9])(?:" + pattern + r")(?![a-z0-9])"
 
 
-def language_rule(b):
-    label, p = b["label"], b["match"]
-    m = re.search(r"(Dublado|Legendado) ([A-Z]{2})", p)
+# Language metadata is not guaranteed to contain every track. The negative
+# indicator therefore means "no English audio reported", not "impossible
+# to play in English". Match explicit audio lists, not arbitrary title words.
+AUDIO_MARKER = r"(?:🌎|🌍|🌏|🔊|🔈|🎧|🗣️?|(?<![a-z0-9])(?:audio(?:[ ._-]+languages?)?|dubbed|dublado|dub|faixa|languages?)(?![a-z0-9]))"
+SUB_MARKER = r"(?:📝|💬|💭|(?<![a-z0-9])(?:subtitles?(?:[ ._-]+languages?)?|subs?|legendado|legendas?|captions?)(?![a-z0-9]))"
+LANG_SEP = r"[ \t]*[,·/|+&;][ \t]*|[ \t]+"
+LANG_NEAR = r"[ \t:=·|\[\]()-]{0,12}"
+CODEC = r"(?:dolby|ddp|dd\+|dd|truehd|dts|e[ ._-]?ac[ ._-]?3|ac[ ._-]?3|aac|mp4a|opus|flac|stereo|[257][._][01])"
+
+
+def language_aliases(b):
+    m = re.search(r"(Dublado|Legendado) ([A-Z]{2})", b["match"])
     if not m:
-        # Preserve unfamiliar upstream language patterns for literal line matching.
-        return "subtitles" if "subtitle" in label.lower() else "languages", p
+        return None
     kind, code = m.groups()
-    sub = kind == "Legendado"
-    name = label.split(" · ")[-1] if " · " in label else "Portuguese" if code == "PT" else ""
-    aliases = [re.escape(name)] if name else []
-    aliases += [re.escape(x) for x in LANG_CODES.get(code, "").split("|") if x]
+    name = b["label"].split(" · ")[-1] if " · " in b["label"] else "Portuguese"
+    aliases = [re.escape(name)] + [re.escape(x) for x in LANG_CODES.get(code, "").split("|") if x]
     if code == "PT":
         aliases += ["Portugu[eê]s", "Brazilian[ ._-]*Portuguese"]
-    lang = token("|".join(aliases + [code]))
-    marker = r"(?:subs?|subtitles?|subtitle[ ._-]*languages?|legendado|legendas?)" if sub else r"(?:audio|dubbed|dublado|dub|audio[ ._-]*languages?|languages?|faixa)"
-    # Preserve the original meaning when AIOStreams markers are exposed. Also
-    # recognize explicit language labels on ordinary stream descriptions.
-    near = r"[ \t:._=·|\[\]()-]{0,8}"
-    reverse_near = r"[ \t._-]{0,3}"
-    explicit = token(marker) + near + lang + "|" + lang + reverse_near + token(marker)
-    if not sub and aliases:
-        # Full names/three-letter identifiers are common release tags. Suppress
-        # this fallback on a line that explicitly indicates the same subtitles.
-        subtitle = token(r"subs?|subtitles?|legendado|legendas?")
-        full = token("|".join(aliases))
-        explicit += r"|^(?![^\r\n]*(?:" + subtitle + near + lang + "|" + lang + reverse_near + subtitle + r"))[^\r\n]*?" + full
-    return ("subtitles" if sub else "languages"), "(?:" + p + "|" + explicit + ")"
+    if code == "HE":
+        aliases += ["Hebrew"]
+    return kind, code, aliases
+
+
+def language_rule(b):
+    # The later compact-language pass uses these recognizable original
+    # metadata definitions to produce only the three relevant badges.
+    label, p = b["label"], b["match"]
+    return ("subtitles" if "Legendado" in p or "subtitle" in label.lower() else "languages"), p
+
+
+def compact_languages(filters, badges):
+    audio = {entry[1]: entry[2] for b in badges
+             if "seMatched" in b["fields"]
+             and (entry := language_aliases(b)) and entry[0] == "Dublado"}
+    if "EN" not in audio:
+        raise ValueError("Upstream English audio badge missing")
+    eng = token("|".join(audio["EN"] + ["EN"]))
+    foreign = token("|".join(a for code, aliases in audio.items() if code != "EN" for a in aliases + [code]))
+    all_lang = "(?:" + eng + "|" + foreign + ")"
+    sep = "(?:" + LANG_SEP + ")"
+    def lang_list(target):
+        return "(?:" + all_lang + sep + ")*" + target
+    # Explicit audio/subtitle lists do not cross field boundaries. Avoid
+    # bare two-letter codes outside language lists and native track labels.
+    def audio_evidence(target, codes, names):
+        aio = r"^Dublado (?:" + codes + r") - (?:em|sem) cache$"
+        marked = AUDIO_MARKER + LANG_NEAR + lang_list(target)
+        native = r"(?:^|[·|])[ \t]*" + lang_list(target) + r"[ \t]*[-–—][ \t]*" + token(CODEC)
+        bare = r"^[ \t]*" + lang_list(names) + r"(?:" + sep + all_lang + r")*[ \t]*$"
+        return "(?:" + "|".join((aio, marked, native, bare)) + ")"
+    english_names = token("|".join(audio["EN"]))
+    foreign_names = token("|".join(a for code, aliases in audio.items() if code != "EN" for a in aliases))
+    en = audio_evidence(eng, "EN", english_names)
+    other = audio_evidence(foreign, "|".join(code for code in audio if code != "EN"), foreign_names)
+    subs = r"(?:^Legendado EN - (?:em|sem) cache$|" + SUB_MARKER + LANG_NEAR + lang_list(eng) + "|" + eng + r"[ \t]+" + SUB_MARKER + ")"
+    # Anchor at the whole input to make the states mutually exclusive,
+    # including where the source lists tracks on separate lines.
+    no_en = r"\A(?![\s\S]*" + en + r")[\s\S]*?" + other
+    en_sub = r"\A(?![\s\S]*" + en + r")[\s\S]*?" + subs
+    existing = {f["id"]: f for f in filters}
+    positive = dict(existing["cinema-languages-audio-english"], pattern="(?im)" + en)
+    negative = dict(positive, id="cinema-languages-no-english", name="No English audio reported",
+                    pattern="(?im)" + no_en,
+                    imageURL="https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/assets/no-english.png")
+    subtitle = dict(existing["cinema-subtitles-subtitles-english"], pattern="(?im)" + en_sub)
+    result = [positive, negative, subtitle]
+    validate_language_patterns(result)
+    return result + [f for f in filters if f["groupId"] not in {"cinema-languages", "cinema-subtitles"}]
+
+
+def validate_language_patterns(filters):
+    regex = [re.compile(f["pattern"]) for f in filters]
+    cases = [
+        ("🌎 Hebrew · Hungarian · Russian 📝 English", (False, True, True)),
+        ("🌎 English · Russian 📝 English", (True, False, False)),
+        ("🌍 Portuguese · English · Japanese · Hebrew", (True, False, False)),
+        ("Audio: JA, EN, RU", (True, False, False)),
+        ("Audio: Japanese, Russian\nSubtitles: English", (False, True, True)),
+        ("Dublado HE - em cache\nDublado EN - sem cache", (True, False, False)),
+        ("Jellyfin · 1625050.mkv · English - EAC3 5.1", (True, False, False)),
+        ("Jellyfin · 1625050.mkv · Hungarian - EAC3 5.1", (False, True, False)),
+        ("Silo · Version 1 · DDP 5.1 Atmos · 70.77 GB", (False, False, False)),
+        ("The English Patient 1996 1080p", (False, False, False)),
+        ("Subtitles: English, Russian", (False, False, True)),
+        ("🌎", (False, False, False)),
+        ("Audio: Unknown", (False, False, False)),
+        ("🌎 English", (True, False, False)),
+        ("Legendado EN - em cache", (False, False, True)),
+    ]
+    for source, expected in cases:
+        actual = tuple(bool(r.search(source)) for r in regex)
+        if actual != expected:
+            raise ValueError(f"Language badge check failed: {source!r}: {actual} != {expected}")
 
 
 def translate(b):
@@ -166,7 +233,7 @@ def validate_audio_patterns():
         (DV_PATTERN, ("DV", "Dolby Vision", "DoVi", "dvhe.05.06", "dvh1.08.06"),
          ("DVD", "HDR10")),
         (DD_PATTERN, ("DD", "DD5.1", "AC-3", "A_AC3", "AC35.1", "Dolby Digital"),
-         ("DD+", "DDP", "E-AC-3", "EAC3", "E_AC3", "Dolby Digital Plus")),
+         ("DD+", "DDP", "E-AC-3", "EAC3", "E_AC3", "Dolby Digital Plus", "ATSC A/52B (AC-3, E-AC-3)")),
         (AAC_PATTERN, ("AAC", "AAC2.0", "HE-AAC", "mp4a", "A_AAC"),
          ("AACME",)),
         (STEREO_PATTERN, ("2.0", "AAC2.0", "2ch", "2 channels", "stereo"),
@@ -208,6 +275,8 @@ def convert(source):
             display_name = "DV"
         if group == "audio-codec" and display_name.lower() in {"dolby digital", "dolby digital (ac3)", "ac3", "ac-3"}:
             display_name = "DD"
+        if group == "audio-codec" and display_name == "Dolby Digital Plus":
+            display_name = "DD+"
         filters.append(dict(id=fid, groupId=gid, name=display_name, pattern=p,
                             imageURL=b["image"], tagColor=CLEAR, borderColor=CLEAR,
                             textColor=CLEAR, tagStyle="filled and bordered",
@@ -252,6 +321,7 @@ def convert(source):
                      tagStyle="filled and bordered", isEnabled=True, type="filter")
         index = next((i + 1 for i, f in enumerate(filters) if f["id"] == "cinema-addons-penguplay"), len(filters))
         filters.insert(index, badge)
+    filters = compact_languages(filters, badges)
     # Preserve the original Cinema order, but keep all provider filters last
     # even if a future upstream update inserts new technical badges after them.
     provider_groups = {"cinema-addons", "cinema-services"}
@@ -295,3 +365,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
