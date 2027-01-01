@@ -7,7 +7,7 @@ The icons, original badge definitions and artwork are by [Prokyro](https://githu
 - **Strand:** https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/Prokyro-Cinema-Badges.json
 - **Original AIOStreams format:** https://raw.githubusercontent.com/Fofer/aiostreams-badges/main/badges.json
 
-The Strand file uses its filters/groups schema. All images remain at the original artist's URLs. AIOStreams matches structured fields and stream expressions, while Strand uses regular expressions on source text. The translation is approximate: tags can only match if relevant evidence is present in the source text, and some matches (especially languages, editions, service and add-on names) may differ. Importing a file in Strand may require another import to pick up subsequent changes.
+The Strand file uses its filters/groups schema. Original badge images remain at the artist's URLs. Extra Dolby Digital, AAC and stereo artwork comes from [Kingsize Fusion Badges](https://github.com/kingsizew/badges); the local Plexify icon is hosted here. Native Strand aliases and provider-last ordering are maintained in the converter. AIOStreams matches structured fields and stream expressions, while Strand uses regular expressions on source text. The translation is approximate: tags can only match if relevant evidence is present in the source text, and some matches (especially languages, editions, service and add-on names) may differ. Importing a file in Strand may require another import to pick up subsequent changes.
 
 ## Updates
 
